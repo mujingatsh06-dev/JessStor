@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,4 +84,91 @@
         });
     </script>
 </body>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+</head>
+ <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #03606e 0%, #e31837 100%);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+        .register-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin: 20px 0;
+        }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input, select {
+            width: 100%; padding: 10px;
+            border: 2px solid #e2e8f0; border-radius: 8px;
+            box-sizing: border-box;
+        }
+        .register-btn {
+            width: 100%; padding: 12px;
+            background-color: #e31837; color: white;
+            border: none; border-radius: 8px;
+            font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+    </style>
+<body>
+    <div class="register-container animate__animated animate__fadeInDown">
+        <img src="images/logo.png" alt="Logo" style="max-width: 100px; margin-bottom: 10px;">
+        <h2>Jess-Shop</h2>
+        <p style="color: #e31837; font-size: 14px;">Créez votre compte sécurisé</p>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label>Nom complet</label>
+                <input type="text" id="reg-nom" placeholder="Ex: Nom + prenom" required>
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="reg-email" placeholder="nom@ecole.com" required>
+            </div>
+
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="reg-password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="register-btn">S'inscrire</button>
+        </form>
+
+        <div style="margin-top: 20px; font-size: 13px;">
+            Vous avez déjà un compte ? <a href="connexion.html" style="color: #e31837; font-weight: bold;">Se connecter</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('register-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('reg-nom').value;
+            const email = document.getElementById('reg-email').value;
+            
+            const user = {
+                name: fullName,
+                email: email,
+                role: 'client'
+            };
+            localStorage.setItem('jess_shop_user', JSON.stringify(user));
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+>>>>>>> bd1f8915f1a778e34c34a31e27cda091be1277ad
 </html>
