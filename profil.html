@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Profil - Jess-Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="cart.js"></script>
+    <style>
+        /* --- CONFIGURATION GÉNÉRALE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .logo span {
+            color: #e31837; /* Rouge moderne */
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin: 0 15px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #e31837;
+        }
+
+        .cart-icon {
+            position: relative;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #e31837;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+
+        /* --- LE LAYOUT DU PROFIL --- */
+        .profile-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- COLONNE DE GAUCHE (SIDEBAR) --- */
+        .profile-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .user-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e31837;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .avatar-container:hover .avatar-img {
+            transform: scale(1.02);
+        }
+
+        .user-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 15px;
+            word-break: break-all;
+        }
+
+        .user-badge {
+            display: inline-block;
+            background: rgba(227, 24, 55, 0.1);
+            color: #e31837;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* MENU DE NAVIGATION DU PROFIL */
+        .profile-menu {
+            background: white;
+            border-radius: 12px;
+            padding: 10px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+            list-style: none;
+        }
+
+        .profile-menu-item a {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            color: #555;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            gap: 12px;
+        }
+
+        .profile-menu-item a i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .profile-menu-item a:hover {
+            background: #fdf2f4;
+            color: #e31837;
+            padding-left: 25px;
+        }
+
+        .profile-menu-item.active a {
+            background: #fdf2f4;
+            color: #e31837;
+            border-left-color: #e31837;
+            font-weight: 600;
+        }
+
+        .profile-menu-item.logout a {
+            color: #ef4444;
+        }
+
+        .profile-menu-item.logout a:hover {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        /* --- COLONNE DE DROITE (CONTENU DE L'ONGLET) --- */
+        .profile-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+            min-height: 450px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .tab-pane h2 {
+            font-size: 1.6rem;
+            color: #222;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-pane h2 i {
+            color: #e31837;
+        }
+
+        /* --- FORMULAIRES --- */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #e31837;
+        }
+
+        .btn-save {
+            background-color: #e31837;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background-color: #c1122a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(227, 24, 55, 0.2);
+        }
+
+        /* --- HISTORIQUE DES COMMANDES (TABLEAU) --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            font-weight: bold;
+            color: #555;
+            background-color: #f8f9fa;
+        }
+
+        td {
+            font-size: 0.95rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.delivered {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .status-badge.processing {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .status-badge.cancelled {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .btn-details {
+            background: none;
+            border: 1px solid #e2e8f0;
+            color: #555;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-details:hover {
+            border-color: #e31837;
+            color: #e31837;
+        }
+
+        /* --- LISTE D'ENVIES (WISHLIST) --- */
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .wishlist-item {
+            border: 1px solid #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .wishlist-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .wishlist-image {
+            height: 160px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .wishlist-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-wishlist {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ef4444;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .remove-wishlist:hover {
+            transform: scale(1.1);
+        }
+
+        .wishlist-info {
+            padding: 15px;
+        }
+
+        .wishlist-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .wishlist-price {
+            color: #e31837;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .btn-add-cart-small {
+            width: 100%;
+            background: #222;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add-cart-small:hover {
+            background: #e31837;
+        }
+
+        /* --- COMPTE PARAMÈTRES (SWITCHES) --- */
+        .settings-section {
+            margin-bottom: 30px;
+        }
+
+        .settings-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .toggle-label-container {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .toggle-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .toggle-sub {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        /* Styles standard pour Checkbox Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #e31837;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* --- MODAL DE SUIVI DE COLIS --- */
+        .tracking-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10005;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 20px;
+        }
+        .tracking-modal.open {
+            display: flex;
+        }
+        .tracking-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .tracking-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #f8f9fa;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .tracking-modal-header h3 {
+            font-size: 1.3rem;
+            color: #222;
+        }
+        .tracking-modal-header h3 span {
+            color: #e31837;
+        }
+        .close-modal-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .close-modal-btn:hover {
+            color: #e31837;
+        }
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 40px;
+            padding: 0 10px;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        .step-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #718096;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.15rem;
+            transition: all 0.3s ease;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #e2e8f0;
+        }
+        .step-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+            color: #718096;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .step-line-container {
+            flex: 1;
+            height: 4px;
+            background: #e2e8f0;
+            margin: 0 5px;
+            margin-top: -24px;
+            position: relative;
+            z-index: 1;
+        }
+        .step-line-progress {
+            height: 100%;
+            width: 0%;
+            background: #10b981;
+            transition: width 0.3s ease;
+        }
+        /* Active states */
+        .step.completed .step-icon {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+        .step.completed .step-label {
+            color: #10b981;
+        }
+        .step.active .step-icon {
+            background: #e31837;
+            color: white;
+            box-shadow: 0 0 0 2px #e31837;
+        }
+        .step.active .step-label {
+            color: #e31837;
+        }
+        .order-details-summary {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .order-details-summary h4 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            color: #444;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .modal-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-item-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .tracking-timeline-section h4 {
+            font-size: 1rem;
+            color: #444;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+            border-left: 2px solid #e2e8f0;
+            margin-left: 10px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -27px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #e2e8f0;
+            transition: all 0.3s;
+        }
+        .timeline-item.active::before {
+            background: #e31837;
+            box-shadow: 0 0 0 2px #e31837;
+        }
+        .timeline-date {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 3px;
+        }
+        .timeline-status {
+            font-weight: bold;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        .timeline-note {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* --- STYLE ADMIN DASHBOARD --- */
+        .admin-order-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .admin-order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .admin-order-header h3 {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .admin-customer-info {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        a{
+            text-decoration: none;
+        }
+        .admin-customer-info strong {
+            color: #333;
+        }
+        .admin-items-table {
+            width: 100%;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            border-collapse: collapse;
+        }
+        .admin-items-table th, .admin-items-table td {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .admin-items-table th {
+            background: #f8f9fa;
+        }
+        .admin-actions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr auto;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #e31837;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .admin-actions {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo"><a href="index.html">Jess<span>Shop</span></a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="#">Produits</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="profil.html" class="active">Mon Profil</a></li>
+            </ul>
+            <div class="cart-icon">
+                <i class="fas fa-shopping-cart">🛒</i>
+                <span id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="profile-container animate__animated animate__fadeIn">
+        
+        <!-- COLONNE DE GAUCHE : SIDEBAR -->
+        <div class="profile-sidebar">
+            <div class="user-card">
+                <div class="avatar-container" onclick="triggerAvatarChange()">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80" alt="Avatar Utilisateur" class="avatar-img" id="user-avatar">
+                    <div class="avatar-overlay">
+                        <i class="fas fa-camera"></i>&nbsp;Modifier
+                    </div>
+                </div>
+                <h3 class="user-name" id="user-display-name">Jessica Dupont</h3>
+                <p class="user-email" id="user-display-email">jessica.dupont@ecole.fr</p>
+                <span class="user-badge"><i class="fas fa-crown"></i> Membre VIP</span>
+                
+                <!-- Administrateur Toggle Switch -->
+                <div style="margin-top: 18px; padding-top: 15px; border-top: 1px solid #f0f0f0; text-align: left;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 0.85rem; font-weight: bold; color: #555;"><i class="fas fa-user-shield"></i> Mode Admin</span>
+                        <label class="switch" style="transform: scale(0.85);">
+                            <input type="checkbox" id="admin-toggle" onchange="toggleAdminMode()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="profile-menu">
+                <li class="profile-menu-item active" data-tab="info">
+                    <a href="javascript:void(0)"><i class="fas fa-user"></i> Informations</a>
+                </li>
+                <li class="profile-menu-item" data-tab="orders">
+                    <a href="javascript:void(0)"><i class="fas fa-shopping-bag"></i> Commandes</a>
+                </li>
+                <li class="profile-menu-item" data-tab="wishlist">
+                    <a href="javascript:void(0)"><i class="fas fa-heart"></i> Liste d'envies</a>
+                </li>
+                <li class="profile-menu-item" data-tab="settings">
+                    <a href="javascript:void(0)"><i class="fas fa-cog"></i> Paramètres</a>
+                </li>
+                <li class="profile-menu-item" data-tab="admin" id="admin-menu-tab" style="display: none;">
+                    <a href="javascript:void(0)" style="color: #e31837;"><i class="fas fa-tasks"></i> Gestion Admin</a>
+                </li>
+                <li class="profile-menu-item logout">
+                    <a href="connexion.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- COLONNE DE DROITE : CONTENU DE L'ONGLET -->
+        <div class="profile-content">
+            
+            <!-- ONGLET 1: INFORMATIONS -->
+            <div class="tab-pane active" id="info">
+                <h2><i class="fas fa-user"></i> Informations Personnelles</h2>
+                <form id="form-personal-info" onsubmit="savePersonalInfo(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-lastname">Nom</label>
+                            <input type="text" id="profile-lastname" value="Dupont" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-firstname">Prénom</label>
+                            <input type="text" id="profile-firstname" value="Jessica" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-email">Email</label>
+                            <input type="email" id="profile-email" value="jessica.dupont@ecole.fr" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-phone">Téléphone</label>
+                            <input type="tel" id="profile-phone" value="+243 9XX XXX XXX" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-address">Adresse de livraison</label>
+                        <input type="text" id="profile-address" value="45 Rue des Lilas" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profile-city">Ville</label>
+                            <input type="text" id="profile-city" value="Kinshasa" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-city">Commune</label>
+                            <input type="text" id="profile-city" value="Gombe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-city">Q/ Avenue</label>
+                            <input type="text" id="profile-city" value="" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-zip">N°</label>
+                            <input type="text" id="profile-zip" value="178bis" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-check"></i> Enregistrer les modifications
+                    </button>
+                </form>
+            </div>
+
+            <!-- ONGLET 2: COMMANDES -->
+            <div class="tab-pane" id="orders">
+                <h2><i class="fas fa-shopping-bag"></i> Historique des Commandes</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° Commande</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <!-- Les commandes seront rendues dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ONGLET 3: LISTE D'ENVIES (WISHLIST) -->
+            <div class="tab-pane" id="wishlist">
+                <h2><i class="fas fa-heart"></i> Votre Liste d'envies</h2>
+                <div class="wishlist-grid" id="wishlist-container">
+                    
+                    <div class="wishlist-item" id="wish-item-1">
+                        <div class="wishlist-image">
+                            <img src="images/smartpphone.jpeg" alt="Smartphone Galaxy" onerror="this.src='https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=300&q=80'">
+                            <button class="remove-wishlist" onclick="removeFromWishlist('wish-item-1', 'Smartphone Galaxy')"><i class="fas fa-trash"></i>❌</button>
+                        </div>
+                        <div class="wishlist-info">
+                            <div class="wishlist-title">Smartphone Galaxy</div>
+                            <div class="wishlist-price">2.00 $</div>
+                            <button class="btn-add-cart-small" onclick="addToCartMock('Smartphone Galaxy')">Ajouter au panier</button>
+                        </div>
+                    </div>
+
+                    <div class="wishlist-item" id="wish-item-2">
+                        <div class="wishlist-image">
+                            <img src="images/robe.jpeg" alt="Robe dame" onerror="this.src='https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=300&q=80'">
+                            <button class="remove-wishlist" onclick="removeFromWishlist('wish-item-2', 'Robe dame')"><i class="fas fa-trash"></i>❌</button>
+                        </div>
+                        <div class="wishlist-info">
+                            <div class="wishlist-title">Robe dame</div>
+                            <div class="wishlist-price">2.30 $</div>
+                            <button class="btn-add-cart-small" onclick="addToCartMock('Robe dame')">Ajouter au panier</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ONGLET 4: PARAMÈTRES -->
+            <div class="tab-pane" id="settings">
+                <h2><i class="fas fa-cog"></i> Paramètres du Compte</h2>
+                
+                <div class="settings-section">
+                    <div class="settings-title">Sécurité</div>
+                    <form id="form-password-change" onsubmit="changePassword(event)">
+                        <div class="form-group">
+                            <label for="old-pass">Ancien mot de passe</label>
+                            <input type="password" id="old-pass" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-pass">Nouveau mot de passe</label>
+                            <input type="password" id="new-pass" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-pass">Confirmer le mot de passe</label>
+                            <input type="password" id="confirm-pass" required>
+                        </div>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-key"></i> Modifier le mot de passe
+                        </button>
+                    </form>
+                </div>
+
+                <div class="settings-section">
+                    <div class="settings-title">Préférences de notifications</div>
+                    
+                    <div class="toggle-group">
+                        <div class="toggle-label-container">
+                            <span class="toggle-label">Notifications par e-mail</span>
+                            <span class="toggle-sub">Recevoir des récapitulatifs de commandes et factures</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="showToast('Préférences e-mail mises à jour')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="toggle-label-container">
+                            <span class="toggle-label">Offres promotionnelles</span>
+                            <span class="toggle-sub">E-mails sur les soldes et nouvelles collections</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" onchange="showToast('Préférences offres mises à jour')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-group">
+                        <div class="toggle-label-container">
+                            <span class="toggle-label">Sécurité du compte</span>
+                            <span class="toggle-sub">Alerte en cas de connexion suspecte</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="showToast('Alerte sécurité configurée')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ONGLET 5: GESTION ADMIN -->
+            <div class="tab-pane" id="admin">
+                <h2><i class="fas fa-tasks"></i> Gestion Administrative des Commandes</h2>
+                <div id="admin-orders-list">
+                    <!-- Les commandes de l'administration seront injectées ici -->
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TOAST ELEMENT -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Modifications enregistrées !</span>
+    </div>
+
+    <!-- MODAL DE SUIVI DE COLIS -->
+    <div id="tracking-modal" class="tracking-modal">
+        <div class="tracking-modal-content animate__animated animate__zoomIn">
+            <div class="tracking-modal-header">
+                <h3>Suivi de la Commande <span id="modal-order-id">#1234</span></h3>
+                <button class="close-modal-btn" onclick="closeTrackingModal()">&times;</button>
+            </div>
+            <div class="tracking-modal-body">
+                
+                <!-- Stepper Horizontal -->
+                <div class="stepper">
+                    <div class="step" id="step-1">
+                        <div class="step-icon"><i class="fas fa-check"></i></div>
+                        <div class="step-label">Validée</div>
+                    </div>
+                    <div class="step-line-container">
+                        <div class="step-line-progress" id="line-1"></div>
+                    </div>
+                    <div class="step" id="step-2">
+                        <div class="step-icon"><i class="fas fa-box"></i></div>
+                        <div class="step-label">Préparation</div>
+                    </div>
+                    <div class="step-line-container">
+                        <div class="step-line-progress" id="line-2"></div>
+                    </div>
+                    <div class="step" id="step-3">
+                        <div class="step-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="step-label">Prête</div>
+                    </div>
+                    <div class="step-line-container">
+                        <div class="step-line-progress" id="line-3"></div>
+                    </div>
+                    <div class="step" id="step-4">
+                        <div class="step-icon"><i class="fas fa-truck"></i></div>
+                        <div class="step-label">En cours</div>
+                    </div>
+                    <div class="step-line-container">
+                        <div class="step-line-progress" id="line-4"></div>
+                    </div>
+                    <div class="step" id="step-5">
+                        <div class="step-icon"><i class="fas fa-home"></i></div>
+                        <div class="step-label">Livrée</div>
+                    </div>
+                </div>
+
+                <!-- Résumé articles -->
+                <div class="order-details-summary">
+                    <h4>Résumé des articles</h4>
+                    <div class="modal-items-list" id="modal-order-items-list">
+                        <!-- items rows injected here -->
+                    </div>
+                    <div style="text-align: right; margin-top: 15px; font-weight: bold; font-size: 1.1rem; border-top: 1px solid #e2e8f0; padding-top: 10px;">
+                        Total : <span id="modal-order-total" style="color: #e31837;">0.00 $</span>
+                    </div>
+                </div>
+
+                <!-- Historique de préparation -->
+                <div class="tracking-timeline-section">
+                    <h4>Historique de préparation et livraison</h4>
+                    <div class="timeline" id="modal-order-timeline">
+                        <!-- timeline items dynamically created -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Jess-Shop - Tous droits réservés.</p>
+    </footer>
+
+    <!-- INTERACTIVITÉ JAVASCRIPT -->
+    <script>
+        // --- 1. SESSION UTILISATEUR & DONNÉES INITIALES ---
+        const defaultUser = {
+            name: "Jessica",
+            email: "jessica@gmail.com",
+            role: "client",
+            phone: "+243 9XX XXX XXX",
+            address: "13è Rue Limete",
+            city: "Kinshasa",
+            zip: "71"
+        };
+
+        let user = JSON.parse(localStorage.getItem('jess_shop_user')) || defaultUser;
+
+        // Données d'exemples de commandes (Seed)
+        const seedOrders = [
+            {
+                id: "#0001",
+                date: "20 Juillet 2026",
+                total: 14.99,
+                status: "En préparation",
+                customerName: "Jessica",
+                customerEmail: "jessica@gmail.com",
+                shippingAddress: "13è Rue Limete, Kinshasa, 178bis",
+                items: [
+                    { name: "Pantalon homme", price: 12.99, quantity: 1, image: "images/pantalon.jpeg" },
+                    { name: "Smartphone Galaxy", price: 2.00, quantity: 1, image: "images/smartpphone.jpeg" }
+                ],
+                statusHistory: [
+                    { status: "En attente", date: "28 Juin 2026 à 14:30", note: "Commande reçue." },
+                    { status: "En préparation", date: "28 Juin 2026 à 15:45", note: "Colis en cours de préparation et d'emballage." }
+                ]
+            },
+            {
+                id: "#0002",
+                date: "15 Octobre 2026",
+                total: 81.30,
+                status: "Livré",
+                customerName: "Caleb",
+                customerEmail: "caleb243@gmail.com",
+                shippingAddress: "Av Samaki, Lubumbashi, 75",
+                items: [
+                    { name: "Smartphone Premium", price: 79.00, quantity: 1, image: "images/smartpphone.jpeg" },
+                    { name: "Robe dame", price: 2.30, quantity: 1, image: "images/robe.jpeg" }
+                ],
+                statusHistory: [
+                    { status: "En attente", date: "15 Mai 2026 à 09:00", note: "Commande validée par Jess-Shop." },
+                    { status: "En préparation", date: "15 Mai 2026 à 10:15", note: "Colis emballé." },
+                    { status: "Prêt à l'expédition", date: "15 Mai 2026 à 13:00", note: "Remis au livreur Chronopost." },
+                    { status: "Livré", date: "16 Mai 2026 à 11:20", note: "Colis livré en boîte aux lettres." }
+                ]
+            }
+        ];
+
+        if (!localStorage.getItem('jess_shop_orders')) {
+            localStorage.setItem('jess_shop_orders', JSON.stringify(seedOrders));
+        }
+
+        // --- 2. INITIALISATION ET AFFICHAGE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Remplir les inputs avec les valeurs de la session
+            document.getElementById('profile-firstname').value = user.name.split(' ')[0] || "";
+            document.getElementById('profile-lastname').value = user.name.split(' ').slice(1).join(' ') || "";
+            document.getElementById('profile-email').value = user.email || "";
+            document.getElementById('profile-phone').value = user.phone || "";
+            document.getElementById('profile-address').value = user.address || "";
+            document.getElementById('profile-city').value = user.city || "";
+            document.getElementById('profile-zip').value = user.zip || "";
+
+            // Mettre à jour l'affichage de la carte utilisateur
+            document.getElementById('user-display-name').innerText = user.name;
+            document.getElementById('user-display-email').innerText = user.email;
+
+            // Mode Admin
+            if (user.role === 'admin') {
+                document.getElementById('admin-toggle').checked = true;
+                document.getElementById('admin-menu-tab').style.display = 'block';
+            }
+
+            renderOrders();
+            renderAdminOrders();
+        });
+
+        // --- 3. GESTION DES ONGLETS DE NAVIGATION ---
+        const menuItems = document.querySelectorAll('.profile-menu-item[data-tab]');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetTab = item.getAttribute('data-tab');
+
+                menuItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                tabPanes.forEach(pane => pane.classList.remove('active'));
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // --- 4. TOAST NOTIFICATION ---
+        let toastTimeout;
+        function showToast(message, iconClass = 'fa-check-circle') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = toast.querySelector('i');
+            
+            toastMsg.innerText = message;
+            toastIcon.className = `fas ${iconClass}`;
+            
+            toast.classList.add('show');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // --- 5. ENREGISTRER INFORMATIONS PERSONNELLES ---
+        function savePersonalInfo(event) {
+            event.preventDefault();
+            const firstname = document.getElementById('profile-firstname').value;
+            const lastname = document.getElementById('profile-lastname').value;
+            const email = document.getElementById('profile-email').value;
+            const phone = document.getElementById('profile-phone').value;
+            const address = document.getElementById('profile-address').value;
+            const city = document.getElementById('profile-city').value;
+            const zip = document.getElementById('profile-zip').value;
+
+            // Mise à jour de l'objet utilisateur
+            user.name = `${firstname} ${lastname}`;
+            user.email = email;
+            user.phone = phone;
+            user.address = address;
+            user.city = city;
+            user.zip = zip;
+
+            localStorage.setItem('jess_shop_user', JSON.stringify(user));
+
+            // Mise à jour de l'affichage de la carte
+            document.getElementById('user-display-name').innerText = user.name;
+            document.getElementById('user-display-email').innerText = user.email;
+
+            showToast('Informations sauvegardées avec succès !');
+        }
+
+        // --- 6. LOGIQUE DE SUIVI DES COMMANDES (CLIENT) ---
+        function getStatusClass(status) {
+            if (status === "Livré") return "delivered";
+            if (status === "Annulé") return "cancelled";
+            return "processing";
+        }
+
+        function renderOrders() {
+            const ordersBody = document.getElementById('orders-table-body');
+            if (!ordersBody) return;
+
+            let orders = [];
+            try {
+                orders = JSON.parse(localStorage.getItem('jess_shop_orders')) || [];
+            } catch {
+                orders = [];
+            }
+
+            ordersBody.innerHTML = '';
+
+            // Filtrer les commandes appartenant au client connecté
+            const filteredOrders = orders.filter(o => o.customerEmail.toLowerCase() === user.email.toLowerCase());
+
+            if (filteredOrders.length === 0) {
+                ordersBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #777; padding: 30px;">
+                            Vous n'avez pas encore passé de commande.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredOrders.forEach(order => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${order.id}</strong></td>
+                    <td>${order.date}</td>
+                    <td><span class="status-badge ${getStatusClass(order.status)}">${order.status}</span></td>
+                    <td>${order.total.toFixed(2)} $</td>
+                    <td><button class="btn-details" onclick="openTrackingModal('${order.id}')">Suivre</button></td>
+                `;
+                ordersBody.appendChild(tr);
+            });
+        }
+
+        // --- 7. MODAL DE SUIVI DE COLIS & STEPPER ---
+        function openTrackingModal(orderId) {
+            const orders = JSON.parse(localStorage.getItem('jess_shop_orders')) || [];
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('modal-order-id').innerText = order.id;
+            document.getElementById('modal-order-total').innerText = `${order.total.toFixed(2)} $`;
+
+            // Remplir les articles
+            const itemsList = document.getElementById('modal-order-items-list');
+            itemsList.innerHTML = '';
+            order.items.forEach(item => {
+                const itemRow = document.createElement('div');
+                itemRow.className = 'modal-item-row';
+                itemRow.innerHTML = `
+                    <span>${item.name} <strong>x${item.quantity}</strong></span>
+                    <span>${(item.price * item.quantity).toFixed(2)} $</span>
+                `;
+                itemsList.appendChild(itemRow);
+            });
+
+            // Gérer le Stepper
+            resetStepper();
+            const status = order.status;
+
+            if (status === "Annulé") {
+                document.querySelector('.stepper').style.display = 'none';
+                
+                // Créer la bannière d'annulation si elle n'existe pas
+                let cancelBanner = document.getElementById('cancel-banner');
+                if (!cancelBanner) {
+                    cancelBanner = document.createElement('div');
+                    cancelBanner.id = 'cancel-banner';
+                    cancelBanner.style.background = '#fef2f2';
+                    cancelBanner.style.border = '1px solid #fecaca';
+                    cancelBanner.style.color = '#ef4444';
+                    cancelBanner.style.padding = '15px';
+                    cancelBanner.style.borderRadius = '8px';
+                    cancelBanner.style.textAlign = 'center';
+                    cancelBanner.style.fontWeight = 'bold';
+                    cancelBanner.style.marginBottom = '25px';
+                    cancelBanner.innerHTML = '<i class="fas fa-exclamation-circle"></i> Cette commande a été annulée.';
+                    
+                    const stepperEl = document.querySelector('.stepper');
+                    stepperEl.parentNode.insertBefore(cancelBanner, stepperEl.nextSibling);
+                }
+            } else {
+                document.querySelector('.stepper').style.display = 'flex';
+                const cancelBanner = document.getElementById('cancel-banner');
+                if (cancelBanner) cancelBanner.remove();
+
+                let currentStepIndex = 1;
+                if (status === "En attente") currentStepIndex = 1;
+                else if (status === "En préparation") currentStepIndex = 2;
+                else if (status === "Prêt à l'expédition") currentStepIndex = 3;
+                else if (status === "En cours de livraison") currentStepIndex = 4;
+                else if (status === "Livré") currentStepIndex = 5;
+
+                // Colorer les étapes
+                for (let i = 1; i <= 5; i++) {
+                    const stepEl = document.getElementById(`step-${i}`);
+                    if (i < currentStepIndex) {
+                        stepEl.classList.add('completed');
+                    } else if (i === currentStepIndex) {
+                        stepEl.classList.add('active');
+                    }
+                }
+
+                // Colorer les lignes de progression
+                for (let i = 1; i <= 4; i++) {
+                    const lineProgress = document.getElementById(`line-${i}`);
+                    if (i < currentStepIndex) {
+                        lineProgress.style.width = '100%';
+                    } else {
+                        lineProgress.style.width = '0%';
+                    }
+                }
+            }
+
+            // Générer l'historique
+            const timeline = document.getElementById('modal-order-timeline');
+            timeline.innerHTML = '';
+            
+            order.statusHistory.forEach((log, index) => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                if (index === order.statusHistory.length - 1) {
+                    item.classList.add('active');
+                }
+                item.innerHTML = `
+                    <div class="timeline-date">${log.date}</div>
+                    <div class="timeline-status">${log.status}</div>
+                    <div class="timeline-note">${log.note}</div>
+                `;
+                timeline.appendChild(item);
+            });
+
+            document.getElementById('tracking-modal').classList.add('open');
+        }
+
+        function resetStepper() {
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`step-${i}`).className = 'step';
+            }
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`line-${i}`).style.width = '0%';
+            }
+        }
+
+        function closeTrackingModal() {
+            document.getElementById('tracking-modal').classList.remove('open');
+        }
+
+        // --- 8. LOGIQUE ADMINISTRATEUR (TABS & ACTIONS) ---
+        function toggleAdminMode() {
+            const isAdmin = document.getElementById('admin-toggle').checked;
+            user.role = isAdmin ? 'admin' : 'client';
+            localStorage.setItem('jess_shop_user', JSON.stringify(user));
+            
+            const adminTab = document.getElementById('admin-menu-tab');
+            if (isAdmin) {
+                adminTab.style.display = 'block';
+                showToast('Mode Administrateur activé !', 'fa-user-shield');
+            } else {
+                adminTab.style.display = 'none';
+                
+                // Si l'onglet actif est la gestion admin, forcer le retour à l'onglet infos
+                if (document.querySelector('.profile-menu-item.active').getAttribute('data-tab') === 'admin') {
+                    document.querySelector('.profile-menu-item[data-tab="info"]').click();
+                }
+                showToast('Mode Client activé !', 'fa-user');
+            }
+            
+            renderOrders();
+            renderAdminOrders();
+        }
+
+        function renderAdminOrders() {
+            const adminOrdersContainer = document.getElementById('admin-orders-list');
+            if (!adminOrdersContainer) return;
+
+            let orders = [];
+            try {
+                orders = JSON.parse(localStorage.getItem('jess_shop_orders')) || [];
+            } catch {
+                orders = [];
+            }
+
+            adminOrdersContainer.innerHTML = '';
+
+            if (orders.length === 0) {
+                adminOrdersContainer.innerHTML = '<p style="text-align: center; color: #777; padding: 30px;">Aucune commande enregistrée dans le système.</p>';
+                return;
+            }
+
+            orders.forEach(order => {
+                const card = document.createElement('div');
+                card.className = 'admin-order-card animate__animated animate__fadeIn';
+
+                let itemsRows = '';
+                order.items.forEach(item => {
+                    itemsRows += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td style="text-align: center;">x${item.quantity}</td>
+                            <td style="text-align: right;">${item.price.toFixed(2)} $</td>
+                        </tr>
+                    `;
+                });
+
+                const statuses = ["En attente", "En préparation", "Prêt à l'expédition", "En cours de livraison", "Livré", "Annulé"];
+                let options = '';
+                statuses.forEach(s => {
+                    options += `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`;
+                });
+
+                const cleanId = order.id.replace('#', '');
+
+                card.innerHTML = `
+                    <div class="admin-order-header">
+                        <h3>Commande <strong>${order.id}</strong> <span style="font-size: 0.8rem; color: #888; font-weight: normal;">- ${order.date}</span></h3>
+                        <span class="status-badge ${getStatusClass(order.status)}">${order.status}</span>
+                    </div>
+                    <div class="admin-customer-info">
+                        <strong>Client :</strong> ${order.customerName} (${order.customerEmail})<br>
+                        <strong>Adresse de livraison :</strong> ${order.shippingAddress}
+                    </div>
+                    <table class="admin-items-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left;">Article</th>
+                                <th style="text-align: center; width: 60px;">Qté</th>
+                                <th style="text-align: right; width: 80px;">Prix</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsRows}
+                        </tbody>
+                    </table>
+                    <div class="admin-actions">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.8rem; margin-bottom: 4px; font-weight: bold;">Statut du colis</label>
+                            <select id="status-select-${cleanId}">
+                                ${options}
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.8rem; margin-bottom: 4px; font-weight: bold;">Note de préparation</label>
+                            <input type="text" id="note-input-${cleanId}" placeholder="Ex: Colis emballé / Remis au transporteur...">
+                        </div>
+                        <button class="btn-save" style="margin-top: 0; padding: 10px 20px; font-size: 0.9rem;" onclick="updateOrderStatus('${order.id}')">
+                            <i class="fas fa-sync-alt"></i> Mettre à jour
+                        </button>
+                    </div>
+                `;
+                adminOrdersContainer.appendChild(card);
+            });
+        }
+
+        function updateOrderStatus(orderId) {
+            let orders = JSON.parse(localStorage.getItem('jess_shop_orders')) || [];
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex === -1) return;
+
+            const cleanId = orderId.replace('#', '');
+            const newStatus = document.getElementById(`status-select-${cleanId}`).value;
+            const noteText = document.getElementById(`note-input-${cleanId}`).value || `Statut de la commande changé à : ${newStatus}`;
+
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            const dateFormatted = new Date().toLocaleDateString('fr-FR', options) + " à " + new Date().toLocaleTimeString('fr-FR', timeOptions);
+            
+            orders[orderIndex].status = newStatus;
+            orders[orderIndex].statusHistory.push({
+                status: newStatus,
+                date: dateFormatted,
+                note: noteText
+            });
+
+            localStorage.setItem('jess_shop_orders', JSON.stringify(orders));
+
+            // Vider le champ note
+            document.getElementById(`note-input-${cleanId}`).value = '';
+
+            showToast(`Commande ${orderId} mise à jour !`);
+            renderAdminOrders();
+            renderOrders();
+        }
+
+        // --- 9. MOT DE PASSE & RETRAIT WISHLIST ---
+        function changePassword(event) {
+            event.preventDefault();
+            const oldPass = document.getElementById('old-pass').value;
+            const newPass = document.getElementById('new-pass').value;
+            const confirmPass = document.getElementById('confirm-pass').value;
+
+            if (newPass !== confirmPass) {
+                showToast('Les nouveaux mots de passe ne correspondent pas', 'fa-exclamation-circle');
+                return;
+            }
+
+            document.getElementById('old-pass').value = '';
+            document.getElementById('new-pass').value = '';
+            document.getElementById('confirm-pass').value = '';
+
+            showToast('Mot de passe mis à jour !');
+        }
+
+        function removeFromWishlist(itemId, itemName) {
+            const item = document.getElementById(itemId);
+            if (item) {
+                item.style.transition = 'all 0.5s ease';
+                item.style.opacity = '0';
+                item.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    item.remove();
+                    const container = document.getElementById('wishlist-container');
+                    if (container.children.length === 0) {
+                        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #777; padding: 20px;">Votre liste d\'envies est vide.</p>';
+                    }
+                }, 500);
+                showToast(`"${itemName}" retiré de la liste d'envies`);
+            }
+        }
+
+        let cartCount = 0;
+        function addToCartMock(itemName) {
+            if (window.cart && window.cart.addItem) {
+                // Utiliser la fonction globale cart.js si possible
+                const price = itemName.includes("Smartphone") ? 2.00 : 2.30;
+                const img = itemName.includes("Smartphone") ? "images/smartpphone.jpeg" : "images/robe.jpeg";
+                window.cart.addItem(itemName, price, img);
+            } else {
+                cartCount++;
+                document.getElementById('cart-count').innerText = cartCount;
+                showToast(`"${itemName}" ajouté au panier !`);
+            }
+        }
+
+        function triggerAvatarChange() {
+            const randomAvatars = [
+                'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150&q=80',
+                'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&h=150&q=80',
+                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
+                'https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&w=150&h=150&q=80'
+            ];
+            const currentSrc = document.getElementById('user-avatar').src;
+            let nextIndex = Math.floor(Math.random() * randomAvatars.length);
+            
+            while(randomAvatars[nextIndex] === currentSrc) {
+                nextIndex = Math.floor(Math.random() * randomAvatars.length);
+            }
+            
+            document.getElementById('user-avatar').src = randomAvatars[nextIndex];
+            showToast('Photo de profil mise à jour !');
+        }
+    </script>
+</body>
+</html>

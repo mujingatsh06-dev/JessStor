@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Étudiant – JessStore</title>
+    <meta name="description" content="Livres universitaires, calculatrices, matériel d'occasion et marché d'échange entre étudiants. La boutique pensée par et pour les étudiants.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="cart.js"></script>
+    <style>
+        /* === GLOBAL === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', 'Segoe UI', sans-serif; background: #f0f4ff; color: #1e293b; }
+        a { text-decoration: none; }
+
+        /* === NAVIGATION === */
+        header {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 1rem 5%;
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #222; }
+        .logo span { color: #e31837; }
+        .nav-links { display: flex; list-style: none; gap: 25px; }
+        .nav-links a { color: #555; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: #1e40af; }
+        .cart-icon { position: relative; font-size: 1.2rem; cursor: pointer; }
+        #cart-count {
+            position: absolute; top: -10px; right: -10px;
+            background: #e31837; color: white;
+            font-size: 0.7rem; padding: 2px 6px; border-radius: 50%;
+        }
+
+        /* === HERO === */
+        .student-hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 40%, #3b82f6 80%, #60a5fa 100%);
+            padding: 70px 5% 60px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .student-hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .student-hero .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 6px 18px; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .student-hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 15px; line-height: 1.2; }
+        .student-hero p { font-size: 1.1rem; opacity: 0.9; max-width: 560px; margin: 0 auto 30px; }
+        .hero-search {
+            display: flex; max-width: 520px; margin: 0 auto;
+            background: white; border-radius: 50px;
+            overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .hero-search input {
+            flex: 1; padding: 14px 22px; border: none; outline: none;
+            font-size: 0.95rem; color: #1e293b;
+        }
+        .hero-search button {
+            padding: 14px 24px; background: #1e40af; color: white;
+            border: none; cursor: pointer; font-weight: 600;
+            transition: background 0.2s;
+        }
+        .hero-search button:hover { background: #1e3a8a; }
+        .hero-stats {
+            display: flex; justify-content: center; gap: 40px;
+            margin-top: 40px; flex-wrap: wrap;
+        }
+        .hero-stat { text-align: center; }
+        .hero-stat .num { font-size: 1.8rem; font-weight: 800; }
+        .hero-stat .lbl { font-size: 0.8rem; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* === TABS NAV === */
+        .tabs-wrapper {
+            background: white;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky; top: 72px; z-index: 900;
+        }
+        .tabs-nav {
+            display: flex; max-width: 1200px; margin: 0 auto;
+            padding: 0 20px; gap: 0; overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 16px 28px; border: none; background: none;
+            color: #64748b; font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; border-bottom: 3px solid transparent;
+            white-space: nowrap; transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn:hover { color: #1e40af; }
+        .tab-btn.active { color: #1e40af; border-bottom-color: #1e40af; }
+
+        /* === SECTION WRAPPER === */
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+        .page-section {
+            max-width: 1200px; margin: 40px auto; padding: 0 20px;
+        }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 30px; flex-wrap: wrap; gap: 15px;
+        }
+        .section-header h2 {
+            font-size: 1.6rem; font-weight: 800; color: #1e293b;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-header h2 .icon-circle {
+            width: 44px; height: 44px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; flex-shrink: 0;
+        }
+
+        /* === FILTERS BAR === */
+        .filters-bar {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 25px;
+        }
+        .filter-btn {
+            padding: 7px 16px; border: 1.5px solid #e2e8f0;
+            border-radius: 30px; background: white; color: #475569;
+            font-size: 0.85rem; font-weight: 500; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-btn:hover { border-color: #1e40af; color: #1e40af; }
+        .filter-btn.active { background: #1e40af; color: white; border-color: #1e40af; }
+
+        /* === PRODUCT GRID === */
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+        .student-card {
+            background: white; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            transition: transform 0.25s, box-shadow 0.25s;
+            display: flex; flex-direction: column;
+        }
+        .student-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+        .student-card .card-img {
+            position: relative; height: 200px; overflow: hidden; background: #f1f5f9;
+        }
+        .student-card .card-img img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .student-card:hover .card-img img { transform: scale(1.04); }
+        .card-badges {
+            position: absolute; top: 10px; left: 10px;
+            display: flex; gap: 6px; flex-wrap: wrap;
+        }
+        .badge {
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .badge-new { background: #1e40af; color: white; }
+        .badge-occasion { background: #f59e0b; color: white; }
+        .badge-reconditioned { background: #7c3aed; color: white; }
+        .badge-exchange { background: #059669; color: white; }
+        .badge-bestseller { background: #e31837; color: white; }
+        .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+        .card-subject {
+            font-size: 0.75rem; font-weight: 600; color: #1e40af;
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+        }
+        .card-title { font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+        .card-author { font-size: 0.82rem; color: #64748b; margin-bottom: 12px; }
+        .card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .card-meta span {
+            font-size: 0.75rem; color: #475569;
+            background: #f1f5f9; padding: 3px 8px; border-radius: 6px;
+        }
+        .card-footer { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
+        .card-price { font-size: 1.25rem; font-weight: 800; color: #1e40af; }
+        .card-price .old-price {
+            font-size: 0.85rem; color: #94a3b8;
+            text-decoration: line-through; font-weight: 400;
+        }
+        .btn-add {
+            padding: 9px 16px; background: #1e40af; color: white;
+            border: none; border-radius: 8px; font-weight: 600;
+            font-size: 0.85rem; cursor: pointer; transition: background 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-add:hover { background: #1e3a8a; }
+        .btn-add-secondary {
+            padding: 9px 16px; background: white; color: #1e40af;
+            border: 1.5px solid #1e40af; border-radius: 8px; font-weight: 600;
+            font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-add-secondary:hover { background: #eff6ff; }
+
+        /* === SECTION 3 : ÉCHANGE === */
+        .exchange-layout { display: grid; grid-template-columns: 1fr 360px; gap: 30px; align-items: start; }
+        .listing-form-card {
+            background: white; border-radius: 16px;
+            padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            position: sticky; top: 150px;
+        }
+        .listing-form-card h3 {
+            font-size: 1.1rem; font-weight: 800; color: #1e293b;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 14px;
+            border: 1.5px solid #e2e8f0; border-radius: 8px;
+            font-size: 0.9rem; color: #1e293b; font-family: inherit;
+            transition: border-color 0.2s; outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #1e40af;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .btn-submit {
+            width: 100%; padding: 13px; background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white; border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.9; }
+
+        .listings-grid { display: flex; flex-direction: column; gap: 16px; }
+        .listing-card {
+            background: white; border-radius: 14px; padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            display: flex; gap: 18px; align-items: flex-start;
+            transition: box-shadow 0.2s;
+        }
+        .listing-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .listing-avatar {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+        }
+        .listing-info { flex: 1; }
+        .listing-name { font-size: 0.8rem; color: #64748b; margin-bottom: 3px; }
+        .listing-title { font-weight: 700; font-size: 1rem; color: #1e293b; margin-bottom: 6px; }
+        .listing-desc { font-size: 0.85rem; color: #475569; margin-bottom: 10px; line-height: 1.5; }
+        .listing-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .listing-tag {
+            font-size: 0.75rem; padding: 2px 10px; border-radius: 20px;
+            background: #eff6ff; color: #1e40af; font-weight: 600;
+        }
+        .listing-footer { display: flex; align-items: center; justify-content: space-between; }
+        .listing-price { font-size: 1.15rem; font-weight: 800; color: #1e40af; }
+        .listing-actions { display: flex; gap: 8px; }
+        .btn-contact {
+            padding: 7px 14px; background: #1e40af; color: white;
+            border: none; border-radius: 7px; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; transition: background 0.2s;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .btn-contact:hover { background: #1e3a8a; }
+        .btn-exchange {
+            padding: 7px 14px; background: white; color: #059669;
+            border: 1.5px solid #059669; border-radius: 7px; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .btn-exchange:hover { background: #ecfdf5; }
+        .empty-state {
+            text-align: center; padding: 60px 20px;
+            color: #94a3b8; font-size: 0.95rem;
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; display: block; }
+
+        /* === TOAST === */
+        #student-toast {
+            position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+            background: #1e40af; color: white;
+            padding: 14px 22px; border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(30,64,175,0.3);
+            font-weight: 600; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 10px;
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #student-toast.show { transform: translateY(0); opacity: 1; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 900px) {
+            .exchange-layout { grid-template-columns: 1fr; }
+            .listing-form-card { position: static; }
+            .student-hero h1 { font-size: 2rem; }
+        }
+        @media (max-width: 600px) {
+            .nav-links { display: none; }
+            .tabs-nav { gap: 0; }
+            .tab-btn { padding: 12px 14px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <nav class="navbar">
+            <div class="logo"><a href="index.html">Jess<span>Store</span></a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="recherche.html">Produits</a></li>
+                <li><a href="etudiant.html" class="active" style="color:#1e40af; font-weight:700;">🎓 Espace Étudiant</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="profil.html">Mon Profil</a></li>
+            </ul>
+            <div class="cart-icon" onclick="cart.toggle()">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="student-hero">
+        <div class="hero-badge"><i class="fas fa-graduation-cap"></i> Espace 100% Étudiant</div>
+        <h1>Tout ce qu'il vous faut<br>pour réussir vos études</h1>
+        <p>Livres, calculatrices, matériel d'occasion et échanges entre étudiants — tout en un seul endroit.</p>
+        <div class="hero-search">
+            <input type="text" id="hero-search-input" placeholder="Rechercher un livre, une calculatrice...">
+            <button onclick="handleHeroSearch()"><i class="fas fa-search"></i> Rechercher</button>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="num">200+</div>
+                <div class="lbl">Livres disponibles</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">50+</div>
+                <div class="lbl">Calculatrices & outils</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">300+</div>
+                <div class="lbl">Étudiants connectés</div>
+            </div>
+            <div class="hero-stat">
+                <div class="num">-40%</div>
+                <div class="lbl">d'économies en moyenne</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TABS NAV -->
+    <div class="tabs-wrapper">
+        <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="livres" onclick="switchTab('livres')">
+                <i class="fas fa-book"></i> Livres & Manuels
+            </button>
+            <button class="tab-btn" data-tab="calculatrices" onclick="switchTab('calculatrices')">
+                <i class="fas fa-calculator"></i> Calculatrices & Matériel
+            </button>
+            <button class="tab-btn" data-tab="echange" onclick="switchTab('echange')">
+                <i class="fas fa-exchange-alt"></i> Marché d'Échange
+            </button>
+            <button class="tab-btn" data-tab="occasion" onclick="switchTab('occasion')">
+                <i class="fas fa-recycle"></i> Matériel d'Occasion
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 1: LIVRES & MANUELS                             -->
+    <!-- ======================================================= -->
+    <div class="section-content active" id="section-livres">
+        <div class="page-section">
+            <div class="section-header">
+                <h2>
+                    <div class="icon-circle" style="background:#eff6ff; color:#1e40af;"><i class="fas fa-book"></i></div>
+                    Livres & Manuels Universitaires
+                </h2>
+            </div>
+            <div class="filters-bar" id="book-filters">
+                <button class="filter-btn active" onclick="filterBooks('all', this)">Tous</button>
+                <button class="filter-btn" onclick="filterBooks('droit', this)">⚖️ Droit</button>
+                <button class="filter-btn" onclick="filterBooks('medecine', this)">🩺 Médecine</button>
+                <button class="filter-btn" onclick="filterBooks('economie', this)">📈 Économie</button>
+                <button class="filter-btn" onclick="filterBooks('informatique', this)">💻 Informatique</button>
+                <button class="filter-btn" onclick="filterBooks('sciences', this)">🔬 Sciences</button>
+                <button class="filter-btn" onclick="filterBooks('lettres', this)">📖 Lettres</button>
+            </div>
+            <div class="student-grid" id="books-grid"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 2: CALCULATRICES & MATÉRIEL                     -->
+    <!-- ======================================================= -->
+    <div class="section-content" id="section-calculatrices">
+        <div class="page-section">
+            <div class="section-header">
+                <h2>
+                    <div class="icon-circle" style="background:#faf5ff; color:#7c3aed;"><i class="fas fa-calculator"></i></div>
+                    Calculatrices & Matériel Technique
+                </h2>
+            </div>
+            <div class="filters-bar" id="calc-filters">
+                <button class="filter-btn active" onclick="filterCalc('all', this)">Tout</button>
+                <button class="filter-btn" onclick="filterCalc('calculatrice', this)">🔢 Calculatrices</button>
+                <button class="filter-btn" onclick="filterCalc('dessin', this)">📐 Dessin & Génie</button>
+                <button class="filter-btn" onclick="filterCalc('labo', this)">🧪 Laboratoire</button>
+                <button class="filter-btn" onclick="filterCalc('fournitures', this)">✏️ Fournitures</button>
+            </div>
+            <div class="student-grid" id="calc-grid"></div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 3: MARCHÉ D'ÉCHANGE                             -->
+    <!-- ======================================================= -->
+    <div class="section-content" id="section-echange">
+        <div class="page-section">
+            <div class="section-header">
+                <h2>
+                    <div class="icon-circle" style="background:#ecfdf5; color:#059669;"><i class="fas fa-exchange-alt"></i></div>
+                    Marché d'Échange Entre Étudiants
+                </h2>
+            </div>
+            <div class="exchange-layout">
+                <!-- Listings -->
+                <div>
+                    <div class="listings-grid" id="listings-container"></div>
+                </div>
+                <!-- Form -->
+                <div class="listing-form-card">
+                    <h3><i class="fas fa-plus-circle" style="color:#1e40af;"></i> Déposer une annonce</h3>
+                    <div class="form-group">
+                        <label>Votre prénom</label>
+                        <input type="text" id="listing-name" placeholder="Ex: Marie">
+                    </div>
+                    <div class="form-group">
+                        <label>Votre email (pour être contacté)</label>
+                        <input type="email" id="listing-email" placeholder="votre@email.fr">
+                    </div>
+                    <div class="form-group">
+                        <label>Titre de l'annonce</label>
+                        <input type="text" id="listing-title" placeholder="Ex: Cours de Droit Civil L2">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="listing-desc" placeholder="État, édition, inclus..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="listing-category">
+                            <option value="livre">📚 Livre / Manuel</option>
+                            <option value="calculatrice">🔢 Calculatrice</option>
+                            <option value="electronique">💻 Électronique</option>
+                            <option value="fournitures">✏️ Fournitures</option>
+                            <option value="autre">📦 Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prix demandé (€)</label>
+                        <input type="number" id="listing-price" placeholder="0 = gratuit ou échange">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="listing-type">
+                            <option value="vente">💰 À Vendre</option>
+                            <option value="echange">🔁 Échange</option>
+                            <option value="don">🎁 Don gratuit</option>
+                        </select>
+                    </div>
+                    <button class="btn-submit" onclick="submitListing()">
+                        <i class="fas fa-paper-plane"></i> Publier l'annonce
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 4: MATÉRIEL D'OCCASION                          -->
+    <!-- ======================================================= -->
+    <div class="section-content" id="section-occasion">
+        <div class="page-section">
+            <div class="section-header">
+                <h2>
+                    <div class="icon-circle" style="background:#fdf4ff; color:#9333ea;"><i class="fas fa-recycle"></i></div>
+                    Matériel Reconditionné & D'occasion
+                </h2>
+            </div>
+            <div class="filters-bar" id="occasion-filters">
+                <button class="filter-btn active" onclick="filterOccasion('all', this)">Tout</button>
+                <button class="filter-btn" onclick="filterOccasion('ordinateur', this)">💻 Ordinateurs</button>
+                <button class="filter-btn" onclick="filterOccasion('tablette', this)">📱 Tablettes</button>
+                <button class="filter-btn" onclick="filterOccasion('sac', this)">🎒 Sacs & Accessoires</button>
+                <button class="filter-btn" onclick="filterOccasion('casque', this)">🎧 Audio</button>
+            </div>
+            <div class="student-grid" id="occasion-grid"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="student-toast"><i class="fas fa-check-circle"></i> <span id="toast-msg">Action effectuée !</span></div>
+
+    <script>
+        // ========================================
+        // DATA — LIVRES
+        // ========================================
+        const booksData = [
+            {
+                id: 'b1', title: 'Introduction au Droit Civil', author: 'F. Terré, P. Simler',
+                subject: 'droit', category: 'Droit Civil – L1/L2',
+                price: 28.90, originalPrice: 42.00,
+                condition: 'new', badges: ['new', 'bestseller'],
+                img: 'https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=400&q=80',
+                meta: ['L1 / L2', 'Droit', '580 pages']
+            },
+            {
+                id: 'b2', title: 'Anatomie Humaine – Tome 1', author: 'Frank H. Netter',
+                subject: 'medecine', category: 'Médecine – PACES',
+                price: 49.50, originalPrice: 72.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=400&q=80',
+                meta: ['PACES / P1', 'Médecine', '650 pages']
+            },
+            {
+                id: 'b3', title: 'Microéconomie : Cours et Exercices', author: 'Hal R. Varian',
+                subject: 'economie', category: 'Économie – L2/L3',
+                price: 22.00, originalPrice: 38.00,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=400&q=80',
+                meta: ['L2 / L3', 'Économie', '420 pages']
+            },
+            {
+                id: 'b4', title: 'Algorithmique – Principes', author: 'T. H. Cormen & al.',
+                subject: 'informatique', category: 'Informatique – L2/M1',
+                price: 35.00, originalPrice: 55.00,
+                condition: 'new', badges: ['new', 'bestseller'],
+                img: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=400&q=80',
+                meta: ['L2 / M1', 'Informatique', '1300 pages']
+            },
+            {
+                id: 'b5', title: 'Chimie Organique', author: 'J. McMurry',
+                subject: 'sciences', category: 'Chimie – L1/L2',
+                price: 41.00, originalPrice: 58.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1614935151651-0bea6508db6b?auto=format&fit=crop&w=400&q=80',
+                meta: ['L1 / L2', 'Chimie', '800 pages']
+            },
+            {
+                id: 'b6', title: 'Littérature Française du XIXe', author: 'P. Berthier, M. Jarrety',
+                subject: 'lettres', category: 'Lettres – L1/L2',
+                price: 18.50, originalPrice: 29.00,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=400&q=80',
+                meta: ['L1 / L2', 'Lettres', '350 pages']
+            },
+            {
+                id: 'b7', title: 'Finances Publiques', author: 'L. Philip',
+                subject: 'droit', category: 'Droit Fiscal – L3/M1',
+                price: 32.00, originalPrice: null,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=400&q=80',
+                meta: ['L3 / M1', 'Droit', '490 pages']
+            },
+            {
+                id: 'b8', title: 'Statistiques pour l\'Économie', author: 'J. Lenfant',
+                subject: 'economie', category: 'Statistiques – L1',
+                price: 14.90, originalPrice: 25.00,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1543286386-713bdd548da4?auto=format&fit=crop&w=400&q=80',
+                meta: ['L1', 'Économie / Maths', '260 pages']
+            },
+        ];
+
+        // ========================================
+        // DATA — CALCULATRICES & MATÉRIEL
+        // ========================================
+        const calcData = [
+            {
+                id: 'c1', title: 'TI-83 Premium CE', author: 'Texas Instruments',
+                subject: 'calculatrice', category: 'Calculatrice graphique',
+                price: 89.99, originalPrice: 119.00,
+                condition: 'new', badges: ['new', 'bestseller'],
+                img: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=400&q=80',
+                meta: ['Bac / Classes prépas', 'Autorisée examens', 'Couleur']
+            },
+            {
+                id: 'c2', title: 'Casio Graph 90+E', author: 'Casio',
+                subject: 'calculatrice', category: 'Calculatrice graphique',
+                price: 75.00, originalPrice: 99.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1606229365485-93a3b8ee0385?auto=format&fit=crop&w=400&q=80',
+                meta: ['Lycée / BTS', 'Autorisée examens', 'Python intégré']
+            },
+            {
+                id: 'c3', title: 'Casio FX-991EX', author: 'Casio',
+                subject: 'calculatrice', category: 'Calculatrice scientifique',
+                price: 22.90, originalPrice: 32.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1569653402334-2e98fbaa80ee?auto=format&fit=crop&w=400&q=80',
+                meta: ['Collège / Lycée', 'Autorisée examens', '552 fonctions']
+            },
+            {
+                id: 'c4', title: 'Set Compas + Rapporteur Pro', author: 'Staedtler',
+                subject: 'dessin', category: 'Dessin & Génie Civil',
+                price: 19.90, originalPrice: 28.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=400&q=80',
+                meta: ['Architecture / BTS', 'Set complet 9 pièces']
+            },
+            {
+                id: 'c5', title: 'Blouse de Laboratoire', author: 'Deltalab',
+                subject: 'labo', category: 'Matériel de Laboratoire',
+                price: 12.90, originalPrice: null,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80',
+                meta: ['L1/L2 Sciences', 'Taille M/L/XL', '100% coton']
+            },
+            {
+                id: 'c6', title: 'Pack Stylos & Surligneurs', author: 'Stabilo Boss',
+                subject: 'fournitures', category: 'Fournitures Scolaires',
+                price: 8.50, originalPrice: 13.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?auto=format&fit=crop&w=400&q=80',
+                meta: ['Toutes filières', 'Pack 20 pièces']
+            },
+            {
+                id: 'c7', title: 'Règle à Calcul Vintage', author: 'Aristo',
+                subject: 'dessin', category: 'Dessin Technique',
+                price: 14.00, originalPrice: null,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1581094271901-8022df4466f9?auto=format&fit=crop&w=400&q=80',
+                meta: ['Ingénierie', 'État : Très Bon']
+            },
+            {
+                id: 'c8', title: 'Cahiers Spiralés (lot de 5)', author: 'Oxford',
+                subject: 'fournitures', category: 'Fournitures',
+                price: 11.99, originalPrice: 16.00,
+                condition: 'new', badges: ['new'],
+                img: 'https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=400&q=80',
+                meta: ['Format A4', '160 pages chacun', 'Séyès']
+            },
+        ];
+
+        // ========================================
+        // DATA — OCCASION
+        // ========================================
+        const occasionData = [
+            {
+                id: 'o1', title: 'MacBook Air M1 – 13"', author: 'Apple (reconditionné)',
+                subject: 'ordinateur', category: 'Ordinateur Portable',
+                price: 699.00, originalPrice: 1199.00,
+                condition: 'reconditioned', badges: ['reconditioned'],
+                img: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=400&q=80',
+                meta: ['Comme Neuf', 'Garantie 6 mois', '8 Go RAM / 256 Go SSD']
+            },
+            {
+                id: 'o2', title: 'Lenovo ThinkPad X1', author: 'Lenovo (reconditionné)',
+                subject: 'ordinateur', category: 'Ordinateur Portable',
+                price: 399.00, originalPrice: 1050.00,
+                condition: 'reconditioned', badges: ['reconditioned'],
+                img: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=400&q=80',
+                meta: ['Très Bon État', 'Garantie 3 mois', 'Windows 11 Pro']
+            },
+            {
+                id: 'o3', title: 'iPad 9ème Gen – 64 Go', author: 'Apple (reconditionné)',
+                subject: 'tablette', category: 'Tablette',
+                price: 249.00, originalPrice: 449.00,
+                condition: 'reconditioned', badges: ['reconditioned'],
+                img: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=400&q=80',
+                meta: ['Bon État', 'Idéal prise de notes', 'Wi-Fi']
+            },
+            {
+                id: 'o4', title: 'Sac à Dos Étudiant 30L', author: 'Eastpak',
+                subject: 'sac', category: 'Sac & Accessoires',
+                price: 25.00, originalPrice: 65.00,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80',
+                meta: ['Très Bon État', '30 litres', 'Compartiment PC 15"']
+            },
+            {
+                id: 'o5', title: 'Sony WH-1000XM3', author: 'Sony (occasion)',
+                subject: 'casque', category: 'Casque Audio',
+                price: 120.00, originalPrice: 280.00,
+                condition: 'occasion', badges: ['occasion'],
+                img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80',
+                meta: ['Très Bon État', 'Réduction de bruit', 'Bluetooth']
+            },
+            {
+                id: 'o6', title: 'Bose QuietComfort 35', author: 'Bose (reconditionné)',
+                subject: 'casque', category: 'Casque Audio',
+                price: 99.00, originalPrice: 330.00,
+                condition: 'reconditioned', badges: ['reconditioned'],
+                img: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=400&q=80',
+                meta: ['Certifié Reconditionné', 'Garantie 6 mois', 'ANC']
+            },
+        ];
+
+        // ========================================
+        // DATA — ANNONCES PAR DÉFAUT (EXEMPLES)
+        // ========================================
+        const defaultListings = [
+            {
+                id: 'l1', name: 'Léa M.', email: 'lea.m@univ.fr',
+                title: 'Précis de droit des contrats – 2e éd.', 
+                desc: 'Livre en excellent état, annotations légères au crayon effaçables. Très utile pour L2 Droit.',
+                category: 'livre', price: 15, type: 'vente',
+                tags: ['Droit', 'L2', 'Contrats']
+            },
+            {
+                id: 'l2', name: 'Adam B.', email: 'adam.b@univ.fr',
+                title: 'TI-83 Premium CE – légèrement utilisée',
+                desc: 'Calculatrice graphique en parfait état. Vendue car je suis passé à la Casio. Chargeur inclus.',
+                category: 'calculatrice', price: 55, type: 'vente',
+                tags: ['Calculatrice', 'Graphique', 'Lycée']
+            },
+            {
+                id: 'l3', name: 'Chloé R.', email: 'chloe.r@univ.fr',
+                title: 'Échange : Anatomie Tome 1 contre Tome 2',
+                desc: 'J\'ai le Tome 1 de Netter (Anatomie Humaine) et cherche le Tome 2. Livre en très bon état.',
+                category: 'livre', price: 0, type: 'echange',
+                tags: ['Médecine', 'Anatomie', 'Échange']
+            },
+            {
+                id: 'l4', name: 'Karim L.', email: 'karim.l@univ.fr',
+                title: 'Sacoche PC 15" + souris filaire – Don',
+                desc: 'Je donne gratuitement une sacoche PC propre et une souris filaire USB. À récupérer sur le campus.',
+                category: 'fournitures', price: 0, type: 'don',
+                tags: ['Informatique', 'Accessoire', 'Gratuit']
+            },
+        ];
+
+        // ========================================
+        // TABS LOGIC
+        // ========================================
+        function switchTab(tab) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('section-' + tab).classList.add('active');
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+        }
+
+        // ========================================
+        // RENDER BOOKS
+        // ========================================
+        function renderBooks(filter = 'all') {
+            const grid = document.getElementById('books-grid');
+            const data = filter === 'all' ? booksData : booksData.filter(b => b.subject === filter);
+            grid.innerHTML = data.map(book => cardHTML(book, 'book')).join('');
+        }
+
+        function filterBooks(subject, btn) {
+            document.querySelectorAll('#book-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderBooks(subject);
+        }
+
+        // ========================================
+        // RENDER CALC
+        // ========================================
+        function renderCalc(filter = 'all') {
+            const grid = document.getElementById('calc-grid');
+            const data = filter === 'all' ? calcData : calcData.filter(c => c.subject === filter);
+            grid.innerHTML = data.map(item => cardHTML(item, 'calc')).join('');
+        }
+
+        function filterCalc(subject, btn) {
+            document.querySelectorAll('#calc-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCalc(subject);
+        }
+
+        // ========================================
+        // RENDER OCCASION
+        // ========================================
+        function renderOccasion(filter = 'all') {
+            const grid = document.getElementById('occasion-grid');
+            const data = filter === 'all' ? occasionData : occasionData.filter(o => o.subject === filter);
+            grid.innerHTML = data.map(item => cardHTML(item, 'occasion')).join('');
+        }
+
+        function filterOccasion(subject, btn) {
+            document.querySelectorAll('#occasion-filters .filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderOccasion(subject);
+        }
+
+        // ========================================
+        // CARD HTML GENERATOR
+        // ========================================
+        function cardHTML(item, type) {
+            const badgeMap = {
+                new: '<span class="badge badge-new">Neuf</span>',
+                occasion: '<span class="badge badge-occasion">D\'occasion</span>',
+                reconditioned: '<span class="badge badge-reconditioned">Reconditionné</span>',
+                bestseller: '<span class="badge badge-bestseller">⭐ Best-seller</span>',
+                exchange: '<span class="badge badge-exchange">Échange</span>',
+            };
+            const badgesHTML = item.badges.map(b => badgeMap[b] || '').join('');
+            const oldPriceHTML = item.originalPrice
+                ? `<div class="old-price">${item.originalPrice.toFixed(2)} $</div>` : '';
+            const savings = item.originalPrice
+                ? `<small style="color:#16a34a; font-size:0.75rem; font-weight:600; margin-left:6px;">-${Math.round((1 - item.price/item.originalPrice)*100)}%</small>` : '';
+            const metaHTML = item.meta.map(m => `<span>${m}</span>`).join('');
+
+            const ecoProps = {
+                ecoScore: item.condition === 'reconditioned' || item.condition === 'occasion' ? 'A' : 'C',
+                greenPoints: item.condition === 'reconditioned' ? 40 : item.condition === 'occasion' ? 25 : 10,
+                local: false,
+                recyclable: item.condition !== 'new',
+                carbonFootprint: item.condition === 'reconditioned' ? 3.5 : item.condition === 'occasion' ? 5.0 : 12.0
+            };
+
+            return `
+                <div class="student-card" data-id="${item.id}">
+                    <div class="card-img">
+                        <img src="${item.img}" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=400&q=80'">
+                        <div class="card-badges">${badgesHTML}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-subject">${item.category}</div>
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-author">${item.author}</div>
+                        <div class="card-meta">${metaHTML}</div>
+                        <div class="card-footer">
+                            <div>
+                                ${oldPriceHTML}
+                                <div class="card-price">${item.price.toFixed(2)} $${savings}</div>
+                            </div>
+                            <button class="btn-add" onclick="addStudentItem('${item.title}', ${item.price}, '${item.img}', ${JSON.stringify(ecoProps).replace(/"/g, '&quot;')})">
+                                <i class="fas fa-cart-plus"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========================================
+        // RENDER LISTINGS (ÉCHANGE)
+        // ========================================
+        function getListings() {
+            try {
+                return JSON.parse(localStorage.getItem('jess_student_listings')) || defaultListings;
+            } catch { return defaultListings; }
+        }
+
+        function saveListings(list) {
+            localStorage.setItem('jess_student_listings', JSON.stringify(list));
+        }
+
+        function renderListings() {
+            const container = document.getElementById('listings-container');
+            const listings = getListings();
+
+            if (listings.length === 0) {
+                container.innerHTML = `<div class="empty-state"><i class="fas fa-inbox"></i>Aucune annonce pour l'instant.<br>Soyez le premier à en publier !</div>`;
+                return;
+            }
+
+            const typeBadge = { vente: '💰 À Vendre', echange: '🔁 Échange', don: '🎁 Don gratuit' };
+            const typeColor = { vente: '#1e40af', echange: '#059669', don: '#7c3aed' };
+
+            container.innerHTML = listings.map(l => {
+                const initials = l.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+                const tagsHTML = l.tags.map(t => `<span class="listing-tag">${t}</span>`).join('');
+                const priceDisplay = l.price === 0
+                    ? (l.type === 'don' ? '<span style="color:#7c3aed; font-weight:800;">Gratuit 🎁</span>' : '<span style="color:#059669; font-weight:800;">Échange 🔁</span>')
+                    : `<span class="listing-price">${l.price} $</span>`;
+
+                return `
+                    <div class="listing-card">
+                        <div class="listing-avatar">${initials}</div>
+                        <div class="listing-info">
+                            <div class="listing-name">
+                                ${l.name} &bull;
+                                <span style="background:${typeColor[l.type]}15; color:${typeColor[l.type]}; padding:2px 8px; border-radius:20px; font-size:0.72rem; font-weight:700;">${typeBadge[l.type]}</span>
+                            </div>
+                            <div class="listing-title">${l.title}</div>
+                            <div class="listing-desc">${l.desc}</div>
+                            <div class="listing-tags">${tagsHTML}</div>
+                            <div class="listing-footer">
+                                ${priceDisplay}
+                                <div class="listing-actions">
+                                    <button class="btn-contact" onclick="contactSeller('${l.email}', '${l.title}')">
+                                        <i class="fas fa-envelope"></i> Contacter
+                                    </button>
+                                    ${l.type === 'echange' ? `<button class="btn-exchange" onclick="proposeExchange('${l.id}')"><i class="fas fa-exchange-alt"></i> Proposer</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitListing() {
+            const name = document.getElementById('listing-name').value.trim();
+            const email = document.getElementById('listing-email').value.trim();
+            const title = document.getElementById('listing-title').value.trim();
+            const desc = document.getElementById('listing-desc').value.trim();
+            const category = document.getElementById('listing-category').value;
+            const price = parseFloat(document.getElementById('listing-price').value) || 0;
+            const type = document.getElementById('listing-type').value;
+
+            if (!name || !email || !title || !desc) {
+                showStudentToast('⚠️ Veuillez remplir tous les champs obligatoires.', '#e31837');
+                return;
+            }
+
+            const catTags = {
+                livre: ['Livre'], calculatrice: ['Calculatrice'],
+                electronique: ['Électronique'], fournitures: ['Fournitures'], autre: ['Divers']
+            };
+
+            const newListing = {
+                id: 'l' + Date.now(), name, email, title, desc, category, price, type,
+                tags: catTags[category] || ['Divers']
+            };
+
+            const listings = getListings();
+            listings.unshift(newListing);
+            saveListings(listings);
+
+            // Reset form
+            ['listing-name', 'listing-email', 'listing-title', 'listing-desc', 'listing-price'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            renderListings();
+            showStudentToast('🎉 Annonce publiée avec succès !');
+        }
+
+        function contactSeller(email, title) {
+            navigator.clipboard.writeText(email).then(() => {
+                showStudentToast(`📋 Email copié : ${email}`);
+            }).catch(() => {
+                showStudentToast(`📧 Contactez : ${email}`);
+            });
+        }
+
+        function proposeExchange(id) {
+            showStudentToast('🔁 Proposition d\'échange envoyée !', '#059669');
+        }
+
+        // ========================================
+        // CART & ADD ITEMS
+        // ========================================
+        function addStudentItem(name, price, imgUrl, ecoProps) {
+            if (window.cart && window.cart.addItem) {
+                window.cart.addItem(name, price, imgUrl, ecoProps);
+            } else {
+                showStudentToast(`"${name}" ajouté au panier !`);
+            }
+        }
+
+        // ========================================
+        // SEARCH
+        // ========================================
+        function handleHeroSearch() {
+            const q = document.getElementById('hero-search-input').value.toLowerCase().trim();
+            if (!q) return;
+
+            const allData = [...booksData, ...calcData, ...occasionData];
+            const found = allData.filter(item =>
+                item.title.toLowerCase().includes(q) || item.author.toLowerCase().includes(q) ||
+                item.category.toLowerCase().includes(q)
+            );
+
+            if (found.length === 0) {
+                showStudentToast('Aucun résultat trouvé. Essayez la page Recherche.', '#64748b');
+                return;
+            }
+
+            // Find which tab has results
+            const hasBooks = found.some(i => booksData.includes(i));
+            const hasCalc = found.some(i => calcData.includes(i));
+            const hasOccasion = found.some(i => occasionData.includes(i));
+
+            if (hasBooks) { switchTab('livres'); renderBooks('all'); }
+            else if (hasCalc) { switchTab('calculatrices'); renderCalc('all'); }
+            else if (hasOccasion) { switchTab('occasion'); renderOccasion('all'); }
+
+            showStudentToast(`${found.length} résultat(s) trouvé(s) !`);
+        }
+
+        document.getElementById('hero-search-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleHeroSearch();
+        });
+
+        // ========================================
+        // TOAST
+        // ========================================
+        function showStudentToast(msg, bg = '#1e40af') {
+            const toast = document.getElementById('student-toast');
+            const msgEl = document.getElementById('toast-msg');
+            toast.style.background = bg;
+            msgEl.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // Expose for cart.js compatibility
+        window.showToast = showStudentToast;
+
+        // ========================================
+        // INIT
+        // ========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBooks();
+            renderCalc();
+            renderOccasion();
+            renderListings();
+        });
+    </script>
+</body>
+</html>
