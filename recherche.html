@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche Produits - Jess Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="cart.js"></script>
+    <style>
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- NAVIGATION --- */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #222; }
+        .logo span { color: #e31837; }
+        a { text-decoration: none; }
+        .nav-links { display: flex; list-style: none; }
+        .nav-links li { margin: 0 15px; }
+        .nav-links a { color: #555; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: #e31837; }
+        .cart-icon { position: relative; font-size: 1.2rem; cursor: pointer; }
+        #cart-count {
+            position: absolute; top: -10px; right: -10px;
+            background: #e31837; color: white;
+            font-size: 0.7rem; padding: 2px 6px; border-radius: 50%;
+        }
+
+        /* --- HERO RECHERCHE --- */
+        .search-hero {
+            background: linear-gradient(135deg, #1a1a2e 0%, #e31837 100%);
+            padding: 60px 20px 50px;
+            text-align: center;
+            color: white;
+        }
+        .search-hero h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        .search-hero p {
+            font-size: 1.05rem;
+            opacity: 0.85;
+            margin-bottom: 30px;
+        }
+
+        /* --- BARRE DE RECHERCHE --- */
+        .search-bar-wrapper {
+            display: flex;
+            max-width: 680px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 50px;
+            padding: 6px 6px 6px 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+            align-items: center;
+            gap: 10px;
+        }
+        #search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            color: #333;
+            background: transparent;
+        }
+        #search-input::placeholder { color: #aaa; }
+        #search-btn {
+            background: #e31837;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        #search-btn:hover { background: #c1122a; transform: scale(1.03); }
+
+        /* --- FILTRES CATÉGORIES --- */
+        .filters-section {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 25px 20px 10px;
+        }
+        .filter-chip {
+            padding: 8px 20px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            background: white;
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-chip:hover, .filter-chip.active {
+            border-color: #e31837;
+            background: #e31837;
+            color: white;
+        }
+
+        /* --- RÉSULTATS --- */
+        .results-section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px 20px 50px;
+            flex: 1;
+            width: 100%;
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .results-count {
+            font-size: 0.95rem;
+            color: #666;
+        }
+        .results-count strong { color: #e31837; }
+
+        /* --- GRILLE PRODUITS --- */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 25px;
+        }
+        .result-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            transition: transform 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+        }
+        .result-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.12);
+        }
+        .result-img-wrap {
+            height: 240px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        .result-img-wrap img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            transition: transform 0.4s;
+        }
+        .result-card:hover .result-img-wrap img { transform: scale(1.06); }
+        .result-info {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .result-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #888;
+            font-weight: 700;
+        }
+        .result-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #222;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .result-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #f59e0b;
+        }
+        .result-rating span { color: #888; }
+        .result-price {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #e31837;
+            margin-top: auto;
+        }
+        .result-add-btn {
+            margin-top: 8px;
+            width: 100%;
+            padding: 11px;
+            background: #222;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .result-add-btn:hover { background: #e31837; transform: translateY(-1px); }
+        .result-add-btn.added {
+            background: #10b981;
+            animation: pulse-add 0.4s ease;
+        }
+        @keyframes pulse-add {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- ÉTATS (loading, empty, error) --- */
+        .state-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            color: #aaa;
+            text-align: center;
+        }
+        .state-box i { font-size: 3.5rem; margin-bottom: 20px; }
+        .state-box h3 { font-size: 1.4rem; color: #555; margin-bottom: 8px; }
+        .state-box p { font-size: 0.95rem; max-width: 380px; }
+
+        .spinner {
+            width: 48px; height: 48px;
+            border: 5px solid #f0f0f0;
+            border-top-color: #e31837;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* --- SOURCE BADGE --- */
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0fdf4;
+            color: #16a34a;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* --- ECO BADGES DANS LA RECHERCHE --- */
+        .result-eco-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .eco-badge-small {
+            font-size: 0.65rem;
+            font-weight: 750;
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        .eco-score-a { background-color: #15803d; }
+        .eco-score-b { background-color: #16a34a; }
+        .eco-score-c { background-color: #ca8a04; }
+        .eco-score-d { background-color: #ea580c; }
+        .eco-score-e { background-color: #dc2626; }
+
+        .eco-local-badge {
+            background-color: #2563eb;
+        }
+
+        .eco-recyclable-badge {
+            background-color: #059669;
+        }
+
+        .eco-points-badge {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #15803d;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .eco-filters-section label:hover {
+            border-color: #10b981 !important;
+            background-color: #f0fdf4 !important;
+            color: #15803d !important;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #e31837;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .search-hero h1 { font-size: 1.7rem; }
+            .search-bar-wrapper { border-radius: 12px; flex-direction: column; padding: 10px; }
+            #search-input { width: 100%; padding: 8px 0; }
+            #search-btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo"><a href="index.html">Jess<span>Store</span></a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="recherche.html" class="active">Produits</a></li>
+                <li><a href="etudiant.html" style="color:#1e40af; font-weight:700;">🎓 Espace Étudiant</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="profil.html">Mon Profil</a></li>
+            </ul>
+            <div class="cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- HERO AVEC BARRE DE RECHERCHE -->
+    <div class="search-hero">
+        <h1><i class="fas fa-search" style="margin-right:12px;"></i>Recherche de Produits</h1>
+        <p>Explorez des milliers d'articles de mode directement sur le web</p>
+        <div class="search-bar-wrapper">
+            <i class="fas fa-search" style="color:#ccc; font-size:1.1rem; flex-shrink:0;"></i>
+            <input type="text" id="search-input" placeholder="Rechercher une robe, veste, bijoux..." autocomplete="off">
+            <button id="search-btn" onclick="doSearch()">
+                <i class="fas fa-search"></i> Rechercher
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTRES CATÉGORIES -->
+    <div class="filters-section">
+        <button class="filter-chip active" data-cat="all" onclick="setCategory(this, 'all')">
+            <i class="fas fa-th-large"></i> Tout
+        </button>
+        <button class="filter-chip" data-cat="women's clothing" onclick="setCategory(this, `women's clothing`)">
+            <i class="fas fa-female"></i> Femmes
+        </button>
+        <button class="filter-chip" data-cat="men's clothing" onclick="setCategory(this, `men's clothing`)">
+            <i class="fas fa-male"></i> Hommes
+        </button>
+        <button class="filter-chip" data-cat="jewelery" onclick="setCategory(this, 'jewelery')">
+            <i class="fas fa-gem"></i> Bijoux
+        </button>
+        <button class="filter-chip" data-cat="electronics" onclick="setCategory(this, 'electronics')">
+            <i class="fas fa-bolt"></i> Électronique
+        </button>
+    </div>
+
+    <!-- FILTRES ÉCOLOGIQUES -->
+    <div class="eco-filters-section" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 25px; padding: 0 20px;">
+        <label class="eco-filter-checkbox-label" style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 16px; border-radius: 20px; border: 1.5px solid #e2e8f0; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #475569; transition: all 0.2s;">
+            <input type="checkbox" id="filter-eco-local" onchange="applyFilters()" style="margin: 0; width: auto; height: auto; cursor: pointer;">
+            <i class="fas fa-map-marker-alt" style="color: #2563eb;"></i> Produits locaux
+        </label>
+        <label class="eco-filter-checkbox-label" style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 16px; border-radius: 20px; border: 1.5px solid #e2e8f0; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #475569; transition: all 0.2s;">
+            <input type="checkbox" id="filter-eco-recyclable" onchange="applyFilters()" style="margin: 0; width: auto; height: auto; cursor: pointer;">
+            <i class="fas fa-recycle" style="color: #059669;"></i> Matériaux recyclables
+        </label>
+        <label class="eco-filter-checkbox-label" style="display: flex; align-items: center; gap: 8px; background: white; padding: 8px 16px; border-radius: 20px; border: 1.5px solid #e2e8f0; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #475569; transition: all 0.2s;">
+            <input type="checkbox" id="filter-eco-best" onchange="applyFilters()" style="margin: 0; width: auto; height: auto; cursor: pointer;">
+            <i class="fas fa-leaf" style="color: #15803d;"></i> Éco-Score A & B
+        </label>
+    </div>
+
+    <!-- SECTION RÉSULTATS -->
+    <section class="results-section">
+        <div id="results-header" class="results-header" style="display:none;">
+            <div class="results-count" id="results-count"></div>
+            <span class="source-badge"><i class="fas fa-globe"></i> Source web en direct</span>
+        </div>
+        <div id="results-container">
+            <!-- État initial -->
+            <div class="state-box" id="initial-state">
+                <i class="fas fa-tshirt" style="color:#e31837; opacity:0.4;"></i>
+                <h3>Commencez votre recherche</h3>
+                <p>Tapez un mot-clé ou choisissez une catégorie ci-dessus pour explorer des articles de mode du monde entier.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Jess Store - Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        // ── ÉTAT GLOBAL ──────────────────────────────────────────────
+        let allProducts = [];
+        let currentCategory = 'all';
+        let currentQuery = '';
+
+        // ── INITIALISATION ──────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            // Lancer la recherche si un paramètre q est dans l'URL
+            const params = new URLSearchParams(window.location.search);
+            const q = params.get('q');
+            if (q) {
+                document.getElementById('search-input').value = q;
+                currentQuery = q;
+            }
+            loadAllProducts();
+
+            // Entrée clavier → Recherche
+            document.getElementById('search-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') doSearch();
+            });
+        });
+
+        // ── ENRICHIR LES PRODUITS AVEC DES DONNÉES ÉCOLOGIQUES DYNAMIQUES ──
+        function enrichProductsEco(products) {
+            return products.map(p => {
+                let eco = {};
+                const cat = p.category.toLowerCase();
+                if (cat.includes('electronics')) {
+                    eco = {
+                        ecoScore: 'E',
+                        carbonFootprint: +(45.0 + (p.id % 10)).toFixed(1),
+                        recyclable: false,
+                        local: false,
+                        greenPoints: 5
+                    };
+                } else if (cat.includes('jewelery')) {
+                    eco = {
+                        ecoScore: 'C',
+                        carbonFootprint: +(12.0 + (p.id % 5)).toFixed(1),
+                        recyclable: false,
+                        local: false,
+                        greenPoints: 15
+                    };
+                } else { // Vêtements et autres
+                    if (p.id % 3 === 0) {
+                        eco = {
+                            ecoScore: 'A',
+                            carbonFootprint: +(1.2 + (p.id % 2) * 0.4).toFixed(1),
+                            recyclable: true,
+                            local: true,
+                            greenPoints: 45
+                        };
+                    } else if (p.id % 3 === 1) {
+                        eco = {
+                            ecoScore: 'B',
+                            carbonFootprint: +(3.5 + (p.id % 2) * 0.6).toFixed(1),
+                            recyclable: true,
+                            local: false,
+                            greenPoints: 30
+                        };
+                    } else {
+                        eco = {
+                            ecoScore: 'D',
+                            carbonFootprint: +(14.5 + (p.id % 4) * 1.2).toFixed(1),
+                            recyclable: false,
+                            local: false,
+                            greenPoints: 8
+                        };
+                    }
+                }
+                return { ...p, eco };
+            });
+        }
+
+        // ── CHARGER TOUS LES PRODUITS DEPUIS L'API ──────────────────
+        async function loadAllProducts() {
+            showLoading();
+            try {
+                const res = await fetch('https://fakestoreapi.com/products?limit=100');
+                if (!res.ok) throw new Error('API indisponible');
+                const rawProducts = await res.json();
+                allProducts = enrichProductsEco(rawProducts);
+                applyFilters();
+            } catch (err) {
+                showError();
+            }
+        }
+
+        // ── APPLIQUER FILTRES ET RECHERCHE ───────────────────────────
+        function applyFilters() {
+            let filtered = [...allProducts];
+
+            // Filtre catégorie
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+
+            // Filtre recherche textuelle
+            if (currentQuery.trim()) {
+                const terms = currentQuery.toLowerCase().split(' ').filter(Boolean);
+                filtered = filtered.filter(p =>
+                    terms.every(t =>
+                        p.title.toLowerCase().includes(t) ||
+                        p.description.toLowerCase().includes(t) ||
+                        p.category.toLowerCase().includes(t)
+                    )
+                );
+            }
+
+            // Filtres écologiques
+            const filterLocal = document.getElementById('filter-eco-local').checked;
+            const filterRecyclable = document.getElementById('filter-eco-recyclable').checked;
+            const filterBestEco = document.getElementById('filter-eco-best').checked;
+
+            if (filterLocal) {
+                filtered = filtered.filter(p => p.eco && p.eco.local);
+            }
+            if (filterRecyclable) {
+                filtered = filtered.filter(p => p.eco && p.eco.recyclable);
+            }
+            if (filterBestEco) {
+                filtered = filtered.filter(p => p.eco && (p.eco.ecoScore === 'A' || p.eco.ecoScore === 'B'));
+            }
+
+            renderResults(filtered);
+        }
+
+        // ── DÉCLENCHER UNE RECHERCHE ─────────────────────────────────
+        function doSearch() {
+            currentQuery = document.getElementById('search-input').value.trim();
+            // Mettre à jour l'URL sans recharger la page
+            const newUrl = currentQuery
+                ? `${window.location.pathname}?q=${encodeURIComponent(currentQuery)}`
+                : window.location.pathname;
+            window.history.replaceState({}, '', newUrl);
+            applyFilters();
+        }
+
+        // ── CHANGER DE CATÉGORIE ─────────────────────────────────────
+        function setCategory(el, cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            applyFilters();
+        }
+
+        // ── AFFICHER LES RÉSULTATS ───────────────────────────────────
+        function renderResults(products) {
+            const container = document.getElementById('results-container');
+            const header = document.getElementById('results-header');
+            const countEl = document.getElementById('results-count');
+
+            if (products.length === 0) {
+                header.style.display = 'none';
+                container.innerHTML = `
+                    <div class="state-box">
+                        <i class="fas fa-search" style="color:#cbd5e1;"></i>
+                        <h3>Aucun résultat</h3>
+                        <p>Essayez un autre mot-clé ou changez de catégorie.</p>
+                    </div>`;
+                return;
+            }
+
+            header.style.display = 'flex';
+            const queryLabel = currentQuery ? ` pour "<strong>${currentQuery}</strong>"` : '';
+            countEl.innerHTML = `<strong>${products.length}</strong> résultat(s) trouvé(s)${queryLabel}`;
+
+            container.innerHTML = `<div class="results-grid" id="results-grid"></div>`;
+            const grid = document.getElementById('results-grid');
+
+            products.forEach(p => {
+                const stars = renderStars(p.rating?.rate || 0);
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <div class="result-img-wrap">
+                        <a href="produit.html?id=${p.id}" style="display:flex; justify-content:center; align-items:center; height:100%; width:100%;">
+                            <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy"
+                                 onerror="this.src='https://via.placeholder.com/200x200?text=Image'">
+                        </a>
+                    </div>
+                    <div class="result-info">
+                        <span class="result-category">${translateCategory(p.category)}</span>
+                        <div class="result-title">${escapeHtml(p.title)}</div>
+                        <div class="result-rating">
+                            ${stars}
+                            <span>(${p.rating?.count ?? 0} avis)</span>
+                        </div>
+                        
+                        <!-- Barre écologique -->
+                        <div class="result-eco-bar">
+                            <span class="eco-badge-small eco-score-${p.eco.ecoScore.toLowerCase()}">Éco ${p.eco.ecoScore}</span>
+                            ${p.eco.local ? '<span class="eco-badge-small eco-local-badge"><i class="fas fa-map-marker-alt"></i> Local</span>' : ''}
+                            ${p.eco.recyclable ? '<span class="eco-badge-small eco-recyclable-badge"><i class="fas fa-recycle"></i> Recyclable</span>' : ''}
+                            <span class="eco-points-badge"><i class="fas fa-seedling"></i> +${p.eco.greenPoints} pts</span>
+                        </div>
+
+                        <div class="result-price">${p.price.toFixed(2)} $</div>
+                        <button class="result-add-btn" id="btn-${p.id}" onclick="addProductToCart(${p.id})">
+                            <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                        </button>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        // ── AJOUTER AU PANIER ────────────────────────────────────────
+        function addProductToCart(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+
+            if (window.cart && window.cart.addItem) {
+                window.cart.addItem(product.title, product.price, product.image, product.eco);
+            }
+
+            const btn = document.getElementById(`btn-${productId}`);
+            if (btn) {
+                btn.classList.add('added');
+                btn.innerHTML = '<i class="fas fa-check"></i> Ajouté !';
+                setTimeout(() => {
+                    btn.classList.remove('added');
+                    btn.innerHTML = '<i class="fas fa-shopping-cart"></i> Ajouter au panier';
+                }, 2000);
+            }
+        }
+
+        // ── ÉTATS UI ─────────────────────────────────────────────────
+        function showLoading() {
+            document.getElementById('results-header').style.display = 'none';
+            document.getElementById('results-container').innerHTML = `
+                <div class="state-box">
+                    <div class="spinner"></div>
+                    <h3>Chargement en cours...</h3>
+                    <p>Récupération des articles depuis le web, veuillez patienter.</p>
+                </div>`;
+        }
+
+        function showError() {
+            document.getElementById('results-header').style.display = 'none';
+            document.getElementById('results-container').innerHTML = `
+                <div class="state-box">
+                    <i class="fas fa-wifi" style="color:#ef4444;"></i>
+                    <h3>Impossible de se connecter</h3>
+                    <p>Vérifiez votre connexion internet et réessayez. L'API produits est temporairement indisponible.</p>
+                </div>`;
+        }
+
+        // ── HELPERS ──────────────────────────────────────────────────
+        function renderStars(rate) {
+            const full = Math.round(rate);
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += `<i class="fas fa-star" style="color: ${i <= full ? '#f59e0b' : '#ddd'};"></i>`;
+            }
+            return html;
+        }
+
+        function translateCategory(cat) {
+            const map = {
+                "women's clothing": "Vêtements Femme",
+                "men's clothing": "Vêtements Homme",
+                "jewelery": "Bijoux",
+                "electronics": "Électronique"
+            };
+            return map[cat] || cat;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+    </script>
+
+</body>
+</html>
